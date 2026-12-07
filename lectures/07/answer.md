@@ -5,6 +5,9 @@
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
 - STEP 3 の plan の最後の行：
+Saved the plan to: day7.tfplan To perform exactly these actions, run the following command to apply: terraform apply "day7.tfplan" Releasing state lock. This may take a few moments... 
+(aie2026-exercises) @yoshifumiohnuma-ops ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $ 
+
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
@@ -12,12 +15,48 @@
 ```
 
 - STEP 4 の apply の最後の行：
+Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+api_gateway_url = "https://eey2mz4a4e.execute-api.us-east-1.amazonaws.com/prod/"
+aws_account_id = "296386798658"
+aws_region = "us-east-1"
+chat_api_endpoint = "https://eey2mz4a4e.execute-api.us-east-1.amazonaws.com/prod/chat"
+chat_lambda_function_name = "simplechat-chat"
+cloudfront_distribution_id = "E1HK16J9QJ8JJ1"
+cloudfront_url = "https://d1b7xreatfwad3.cloudfront.net"
+model_id = "us.amazon.nova-lite-v1:0"
+user_pool_client_id = "7c515n0uofnrfm3n7nnuae2299"
+user_pool_id = "us-east-1_Q94P8idwd"
+website_bucket_name = "simplechat-web-5e5c5a7e48d4a8a849b0e4f67a"
+
 - STEP 4 の `cloudfront_distribution_id`：
+cloudfront_distribution_id = "E1HK16J9QJ8JJ1"
+
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+HTTP/2 401 
+content-type: application/json
+content-length: 26
+date: Mon, 07 Dec 2026 06:39:41 GMT
+x-amz-apigw-id: IAIrNFvRoAMEnCA=
+x-amzn-requestid: 67f788ba-d9bc-44e5-b308-296ee30db0fa
+access-control-allow-origin: *
+access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
+x-amzn-errortype: UnauthorizedException
+x-cache: Error from cloudfront
+via: 1.1 2aa6f75b24353149c5a850f1525e1aa2.cloudfront.net (CloudFront)
+x-amz-cf-pop: SIN3-P4
+x-amz-cf-id: mr6uY_v7PGSZ9yCLP9nrvfUJ_j-kyCyjpIHLJIQU2wJldzvYsoaXbQ==
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+(aie2026-exercises) @yoshifumiohnuma-ops ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $ aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m \
+>   --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+2026-12-07T06:38:49.740000+00:00 2026/12/07/[$LATEST]5387371a85a54503a19957d5539856f5 Using model: us.amazon.nova-lite-v1:0
+2026-12-07T06:38:51.798000+00:00 2026/12/07/[$LATEST]5387371a85a54503a19957d5539856f5 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！私の名前はOpen Assistant (略してOA)です。私はオープンソースのAIアシスタントで、多くの人々が質問に答えたり、情報を提供したりするのを手伝っています。私が持っている知識は、さまざまな分野に及んでいます。例えば、科学、技術、歴史、文化、芸術など、幅広いトピックについて質問することができます。私が提供できる情報は、私のトレーニングデータに含まれているものに限られていますが、常に学習して更新されているので、できるだけ最新の情報を提供するよう努めています。\n\n私が得意とするのは、質問に対する明確で簡潔な回答を提供することです。時には、より複雑なトピックについて説明することもできますが、その場合はできるだけわかりやすく説明するよう心がけています。また、質問に対して偏った見解を提供したり、個人的な意見を表明したりすることは避けています。私が提供する情報は、できるだけ客観的で公平であることを目指しています。\n\nさらに、私は多言語対応で、日本語の他にも多くの言語で会話することができます。もしあなたが他の言語で質問したい場合は、遠慮なく私に尋ねてください。\n\n要するに、私は質問に答え、情報を共有し、できるだけ多くの人々が知識を得るのを手伝うことに専念しているAIアシスタントです。何か質問やトピックがあれば、遠慮なく私に尋ねてください。喜んでお手伝いします。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 332, "totalTokens": 339, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T06:38:51.801000+00:00 2026/12/07/[$LATEST]5387371a85a54503a19957d5539856f5 REPORT RequestId: 912acc22-5b20-4dd3-a6fc-c46b0994713f    Duration: 3767.45 ms    Billed Duration: 4125 ms        Memory Size: 128 MB      Max Memory Used: 90 MB  Init Duration: 357.55 ms
+(aie2026-exercises) @yoshifumiohnuma-ops ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $
 ```
 
 - 気づき・疑問：
