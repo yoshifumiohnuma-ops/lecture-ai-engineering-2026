@@ -65,11 +65,49 @@ x-amz-cf-id: mr6uY_v7PGSZ9yCLP9nrvfUJ_j-kyCyjpIHLJIQU2wJldzvYsoaXbQ==
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 
 - やったこと：
+- AWS上へSimpleChatを初回デプロイした。
+- 公開画面へログインし、質問と回答を確認した。
+- CloudWatch Logsからレスポンス、トークン数、実行時間、メモリ使用量を確認した。
+
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+## 動作・ログ
+
+- 実行時刻：2026-12-07 06:38:49 UTC
+- 使用モデル：`us.amazon.nova-lite-v1:0`
+- リクエストID：`912acc22-5b20-4dd3-a6fc-c46b0994713f`
+- 入力トークン数：7
+- 出力トークン数：332
+- 合計トークン数：339
+- Lambda実行時間：3,767.45 ms
+- 課金対象時間：4,125 ms
+- 結果：チャット画面から送信した質問に対して回答が返ることを確認した。
+- 備考：初期化時間は357.55 msだった。
+
+### 追加の動作ログ
+
+- 実行時刻：2026-12-07 06:51:04 UTC
+- リクエストID：`68a3a2b7-f3a0-4c68-a978-f93031b38fb6`
+- 使用モデル：`us.amazon.nova-lite-v1:0`
+- 入力トークン数：351
+- 出力トークン数：216
+- 合計トークン数：567
+- Lambda実行時間：3,850.19 ms
+- 課金対象時間：4,208 ms
+- メモリ設定：128 MB
+- 最大使用メモリ：90 MB
+- 初期化時間：357.70 ms
+- 結果：追加の質問に対する回答を確認した。
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+- 構成、ログ内容、質問しその結果の確認
+
 - 気づき・疑問：
+- 1回目は入力7トークンだったが、2回目は会話履歴を含むため入力351トークンになった。
+- 会話履歴が長くなると、1回の質問でも入力トークン数が増え、推論費用や処理時間に影響する可能性がある。
+- 1回目と2回目で、Lambdaの最大使用メモリはどちらも90 MBだった。
+
 
 ### 実装 の記録
 
@@ -113,6 +151,18 @@ x-amz-cf-id: mr6uY_v7PGSZ9yCLP9nrvfUJ_j-kyCyjpIHLJIQU2wJldzvYsoaXbQ==
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：済 
 - `terraform destroy` の最後の行：
+Destroy complete! Resources: 36 destroyed.
+
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+stateバケットを削除しました。
+
+(aie2026-exercises) @yoshifumiohnuma-ops ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $ aws s3api head-bucket \
+  --bucket simplechat-tfstate-296386798658-us-east-1 \
+  --profile lecture-practical-ai-engineering \
+  --region us-east-1
+
+aws: [ERROR]: An error occurred (404) when calling the HeadBucket operation: Not Found
+(aie2026-exercises) @yoshifumiohnuma-ops ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $ aws sso logout --profile lecture-practical-ai-engineering
+(aie2026-exercises) @yoshifumiohnuma-ops ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $ 
